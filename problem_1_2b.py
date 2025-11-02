@@ -2,7 +2,8 @@ import random
 import numpy as np
 import argparse # See https://docs.python.org/3/library/argparse.html
 ### TODO: BEGIN: import libraries below if needed
-
+import time
+from multiprocessing.pool import Pool
 ### TODO: END: import libraries above if needed
 
 def multiply_row(args):
@@ -22,7 +23,13 @@ def generate_matrix(n):
 def compute_multiplication(A, B, num_workers):
     ### TODO: BEGIN: Implement multiprocessing below
 
-    return [multiply_row((row, B)) for row in A]
+    chunk_size = max(1, len(A) // (num_workers * 4))
+
+    with Pool(processes=num_workers) as pool:
+
+        multiplied_matrix = pool.map(multiply_row, [(row, B) for row in A], chunksize=chunk_size)
+
+    return multiplied_matrix
 
     ### TODO: END: Implement multiprocessing above
 
@@ -30,12 +37,15 @@ def main(n, num_workers):
     random.seed(1)
     
     ### TODO: BEGIN: Add/change code below if needed
-    
-    A = generate_matrix(n)
-    B = generate_matrix(n)
+    with Pool(processes=2) as pool:
+        A, B = pool.map(generate_matrix, [n, n])
+    # A = generate_matrix(n)
+    # B = generate_matrix(n)
     print(f"Calculating C = A x B matrix...")
-
+    time_start = time.time()
     C = compute_multiplication(A, B, num_workers)
+    time_end = time.time()
+    print(time_end-time_start)
 
     ### TODO: END: Add/change code above if needed
 
